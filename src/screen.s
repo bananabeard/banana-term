@@ -331,11 +331,15 @@ screenHexCodes: .byte "0123456789abcdef"
 
 ; clobbers: a, y, status, ptr1, ptr2, ptr3, ptr4
 .proc screenMoveCursorNextLine
+        ; return clears reverse
+        lda #$00
+        sta screenCursorReverse
+
         ldy screenCursorY
         cpy #(SCREEN_HEIGHT-1)
         bcs @lastLine
+
         ; _screenY < SCREEN_HEIGHT-1
-        lda #$00
         sta screenCursorX
         iny
         sty screenCursorY
@@ -347,7 +351,9 @@ screenHexCodes: .byte "0123456789abcdef"
         iny
         lda screenRowOffsets,y
         sta screenCursorOffset+1
+
         rts
+
     @lastLine:
         ; _screenY >= SCREEN_HEIGHT-1
         jsr screenScrollOneLine

@@ -18,7 +18,8 @@ The PETSCII interpreter is bespoke, and the kernal chrout routine is used only s
 
 - PETSCII is interpreted the same way on all three machines.
 - Physical and logical lines are always the same.
-- The return always moves the cursor down one line, and to the first column.
+- Return always moves the cursor down one line, and to the first column.
+- Return clears the reverse flag.
 - The screen is always scrolled by one line.
 - Inst is not supported.
 - The bell character is supported. Banana-term can be compiled to flash the border, play a tone, do nothing, or use the kernal bell character on the C128.

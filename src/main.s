@@ -28,7 +28,7 @@ welcomeMessage:
     .byte PETSCII_CLEAR, PETSCII_LOWER_CASE
     .byte TERMINAL_BANANA_COLOR_PETSCII, "Banana"
     .byte TERMINAL_TEXT_COLOR_PETSCII, "-Term v"
-    .byte "1.3" ; #VERSION#
+    .byte "1.4" ; #VERSION#
     .byte PETSCII_RETURN
     .byte $00
 
@@ -129,8 +129,6 @@ welcomeMessage:
         jsr screenPutControlCharLowerCase
         lda #TERMINAL_TEXT_COLOR
         sta screenCursorColor
-        lda #$00
-        sta screenCursorReverse
         jsr screenMoveCursorNextLine
         rts
 .endproc
