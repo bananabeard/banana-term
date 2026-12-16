@@ -9,18 +9,12 @@ CI_REG_D = $df1d
 CI_REG_E = $df1e
 CI_REG_F = $df1f
 
-DOS_IDENTIFY_LENGTH = 2
-
-NET_IDENTIFY_LENGTH         = 2
-NET_OPEN_TCP_LENGTH         = 4
-NET_READ_SOCKET_BUFFER_SIZE = 255
-NET_READ_SOCKET_LENGTH      = 5
-NET_WRITE_SOCKET_LENGTH     = 4
+NET_READ_SOCKET_READ_SIZE = 255 ; so there's no need to check the hsb of the number of bytes read
 
 .bss
 
     netReadSocketBuffer:
-        .res NET_READ_SOCKET_BUFFER_SIZE-1
+        .res NET_READ_SOCKET_READ_SIZE-1 ; the first byte read goes directly to netGetData
 
 .data
 
@@ -29,13 +23,15 @@ NET_WRITE_SOCKET_LENGTH     = 4
     netOpenTcpPort:
         .res 2 ; ##ULTIMATE64_PORT
     netOpenTcpAddress:
+        NET_OPEN_TCP_LENGTH = netOpenTcpAddress-netOpenTcp
         .res 256-NET_OPEN_TCP_LENGTH ; ##ULTIMATE64_ADDRESS
 
     netReadSocket:
         .byte $03, $10
     netReadSocketHandle:
         .res 1
-        .word NET_READ_SOCKET_BUFFER_SIZE
+        .word NET_READ_SOCKET_READ_SIZE
+    NET_READ_SOCKET_LENGTH = *-netReadSocket
 
     netWriteSocket:
         .byte $03, $11
@@ -43,11 +39,13 @@ NET_WRITE_SOCKET_LENGTH     = 4
         .res 1
     netWriteSocketData:
         .res 1
+    NET_WRITE_SOCKET_LENGTH = *-netWriteSocket
 
 .rodata
 
     dosIdentify:
         .byte $01, $01
+    DOS_IDENTIFY_LENGTH = *-dosIdentify
 
     executeNoFirstStatusByte:
         .byte "Command result doesn't have the 1st status byte.", PETSCII_RETURN
@@ -75,6 +73,7 @@ NET_WRITE_SOCKET_LENGTH     = 4
 
     netIdentify:
         .byte $03, $01
+    NET_IDENTIFY_LENGTH = *-netIdentify
 
     netOpenTcpError:
         .byte "Open tcp failed.", PETSCII_RETURN
