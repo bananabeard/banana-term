@@ -2,29 +2,8 @@
 
 .bss
 
-; globals
-
-.if .defined(CURSOR_SHOW)
-    screenCursorColorBelow: .res 1
-    .if .defined(CURSOR_SCREEN_CODE)
-        screenCursorScreenCodeBelow: .res 1
-    .endif
-.endif
-
-; static locals
-
 screenPutStringIndex: .res 1
 screenPutStringPointer: .res 2
-
-.data
-
-; globals
-
-screenCursorColor: .byte TERMINAL_TEXT_COLOR
-screenCursorOffset: .word $0000
-screenCursorReverse: .byte $00
-screenCursorX: .byte $00
-screenCursorY: .byte $00
 
 .rodata
 

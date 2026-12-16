@@ -39,6 +39,7 @@ PETSCII_F4 = $8a
 PETSCII_F6 = $8b
 PETSCII_F8 = $8c
 PETSCII_UPPER_CASE = $8e
+PETSCII_REVERSE_OFF = $92
 PETSCII_CLEAR = $93
 PETSCII_YELLOW = $9e
 
@@ -118,18 +119,15 @@ TERMINAL_TEXT_COLOR_PETSCII   = PETSCII_WHITE ; ##TERMINAL_TEXT_COLOR_PETSCII
 .global memset
 
 .global netGet
-.global netGetData
 .global netOpen
 .global netPut
 
 .global resetScreen
 
-.global screenCursorColor
 .if .defined(CURSOR_SHOW)
     .global screenCursorOff
     .global screenCursorOn
 .endif
-.global screenCursorReverse
 .global screenMoveCursorNextLine
 .global screenPutChar
 .global screenPutControlCharLowerCase
@@ -137,3 +135,42 @@ TERMINAL_TEXT_COLOR_PETSCII   = PETSCII_WHITE ; ##TERMINAL_TEXT_COLOR_PETSCII
 .global screenPutString
 
 .global showErrorAndHalt
+
+; zeropage variables
+; check cc65/libsrc/runtime/zeropage.s variables
+; ptr1/2/3/4 are used, the rest are not
+.assert 2 = sreg-c_sp, error, "c_sp is not 2 bytes"
+.assert 2 = regsave-sreg, error, "sreg is not 2 bytes"
+.assert 4 = ptr1-regsave, error, "regsize is not 4 bytes"
+.assert 2 = ptr2-ptr1, error, "ptr1 is not 2 bytes"
+.assert 2 = ptr3-ptr2, error, "ptr2 is not 2 bytes"
+.assert 2 = ptr4-ptr3, error, "ptr3 is not 2 bytes"
+.assert 2 = tmp1-ptr4, error, "ptr4 is not 2 bytes"
+.assert 1 = tmp2-tmp1, error, "tmp1 is not 1 byte"
+.assert 1 = tmp3-tmp2, error, "tmp2 is not 1 byte"
+.assert 1 = tmp4-tmp3, error, "tmp3 is not 1 byte"
+.assert 1 = regbank-tmp4, error, "tmp4 is not 1 byte"
+.assert 6 = regbanksize, error, "regbank is not 6 bytes"
+; zeropage variable locations
+netGetData = c_sp ; 1 byte
+; the next 5 screen variables consume the whole regbank
+screenCursorColor = regbank ; 1 byte
+screenCursorOffset = regbank+1 ; 2 bytes
+screenCursorReverse = regbank+3 ; 1 byte
+screenCursorX = regbank+4 ; 1 byte
+screenCursorY = regbank+5 ; 1 byte
+.if .defined(BELL_BORDER_COLOR) .or .defined(BELL_SOUND_VOLUME)
+    interruptAcknowledgeInterrupt = c_sp+1 ; 1 byte
+    interruptBellRemainingTime = sreg ; 1 byte
+.endif
+.if .defined(CURSOR_SHOW)
+    mainCursorOn = sreg+1 ; 1 byte
+    screenCursorColorBelow = regsave ; 1 byte
+    .if .defined(CURSOR_SCREEN_CODE)
+        screenCursorScreenCodeBelow = regsave+1 ; 1 byte
+    .endif
+.endif
+.if .defined(ULTIMATE64)
+    netUltimateExecuteStatusCode = regsave+2 ; 1 byte
+    netUltimateReadSocketBufferSize = regsave+3 ; 1 byte
+.endif

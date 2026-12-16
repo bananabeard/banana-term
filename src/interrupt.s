@@ -1,17 +1,5 @@
 .include "banana-term.inc"
 
-.bss
-
-.if .defined(BELL_BORDER_COLOR) .or .defined(BELL_SOUND_VOLUME)
-    interruptAcknowledgeInterrupt: .res 1
-.endif
-
-.data
-
-.if .defined(BELL_BORDER_COLOR) .or .defined(BELL_SOUND_VOLUME)
-    interruptBellRemainingTime: .byte 0
-.endif
-
 .code
 
 .if .defined(BELL_BORDER_COLOR) .or .defined(BELL_SOUND_VOLUME)
@@ -128,6 +116,11 @@
 
     ; clobbers: a, status
     .proc interruptSetup
+            ; initizalize zerepage variables
+            lda #0
+            sta interruptBellRemainingTime
+
+            ; set up interrupt handler
             ; self-modifying code
             sei
             lda IRQVec

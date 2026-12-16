@@ -19,13 +19,8 @@ NET_WRITE_SOCKET_LENGTH     = 4
 
 .bss
 
-    executeStatusCode:
-        .res 1
-
     netReadSocketBuffer:
         .res NET_READ_SOCKET_BUFFER_SIZE-1
-    netReadSocketBufferSize:
-        .res 1
 
 .data
 
@@ -219,7 +214,7 @@ NET_WRITE_SOCKET_LENGTH     = 4
         asl
         asl
         asl
-        sta executeStatusCode
+        sta netUltimateExecuteStatusCode
         ; check second status code byte
         .if .defined(CI_CHECK_BYTE_AVAILABLE)
             lda CI_REG_C
@@ -234,7 +229,7 @@ NET_WRITE_SOCKET_LENGTH     = 4
         lda CI_REG_F
         jsr hexToNumber
         clc
-        adc executeStatusCode
+        adc netUltimateExecuteStatusCode
         rts
 .endproc
 
@@ -344,10 +339,10 @@ NET_WRITE_SOCKET_LENGTH     = 4
 ;   netGetData: data
 .proc netGet
         ; check buffer
-        ldy netReadSocketBufferSize
+        ldy netUltimateReadSocketBufferSize
         beq @bufferEmpty
         dey
-        sty netReadSocketBufferSize
+        sty netUltimateReadSocketBufferSize
         loadPointerX ptr1, netReadSocketBuffer
         lda (ptr1),y
         sta netGetData
@@ -388,7 +383,7 @@ NET_WRITE_SOCKET_LENGTH     = 4
         ; read reast of the bytes to the buffer
         dey
         beq @readLoopEnd
-        sty netReadSocketBufferSize
+        sty netUltimateReadSocketBufferSize
         loadPointerX ptr1, netReadSocketBuffer
         tya
         tax
@@ -501,7 +496,7 @@ NET_WRITE_SOCKET_LENGTH     = 4
 
         ; set read buffer empty
         lda #$00
-        sta netReadSocketBufferSize
+        sta netUltimateReadSocketBufferSize
 
         rts
 .endproc

@@ -1,15 +1,5 @@
 .include "banana-term.inc"
 
-.bss
-
-netGetData: .res 1
-
-.data
-
-.if .defined(CURSOR_SHOW)
-    cursorOn: .byte 0
-.endif
-
 .rodata
 
 .if .defined(__C128__) .or .defined(__PLUS4__)
@@ -25,10 +15,14 @@ netGetData: .res 1
 .endif
 
 welcomeMessage:
-    .byte PETSCII_CLEAR, PETSCII_LOWER_CASE
+    ; this initializes the screen variables:
+    ;   clear: screenCursorOffset, screenCursorX, screenCursorY
+    ;   reverse off: screenCursorReverse
+    ;   color: screenCursorColor
+    .byte PETSCII_CLEAR, PETSCII_REVERSE_OFF, PETSCII_FLASH_OFF, PETSCII_LOWER_CASE
     .byte TERMINAL_BANANA_COLOR_PETSCII, "Banana"
     .byte TERMINAL_TEXT_COLOR_PETSCII, "-Term v"
-    .byte "1.4" ; #VERSION#
+    .byte "1.5" ; #VERSION#
     .byte PETSCII_RETURN
     .byte $00
 
@@ -47,8 +41,14 @@ welcomeMessage:
         lda #TERMINAL_BORDER_COLOR
         sta SCREEN_BORDER_COLOR
 
+        ; initialize zeropage variables
+        .if .defined(CURSOR_SHOW)
+            lda #0
+            sta mainCursorOn
+        .endif
         lda #PETSCII_LOCK_CASE
         kernalChrOut
+        ; initialize zeropage screen variables, and show welcome message
         loadPointerY ptr2, welcomeMessage
         jsr screenPutString
 
@@ -93,11 +93,11 @@ welcomeMessage:
         bcc @noData
         ; got data
         .if .defined(CURSOR_SHOW)
-            lda cursorOn
+            lda mainCursorOn
             beq @cursorOff
             ; cursor on
             lda #$00
-            sta cursorOn
+            sta mainCursorOn
             jsr screenCursorOff
         .endif
     @cursorOff:
@@ -106,11 +106,11 @@ welcomeMessage:
         jmp @mainLoop
     @noData:
         .if .defined(CURSOR_SHOW)
-            lda cursorOn
+            lda mainCursorOn
             bne @cursorOn
             ; cursor off
             lda #$01
-            sta cursorOn
+            sta mainCursorOn
             jsr screenCursorOn
         .endif
     @cursorOn:
