@@ -10,6 +10,7 @@ screenPutStringPointer: .res 2
 ; tables
 
 ; jump table for control characters
+.align 128
 screenControlChars:
     .word screenNoOp ; 0x00
     .word screenNoOp ; 0x01

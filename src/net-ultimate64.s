@@ -13,6 +13,7 @@ NET_READ_SOCKET_READ_SIZE = 255 ; so there's no need to check the hsb of the num
 
 .bss
 
+    .align 256
     netReadSocketBuffer:
         .res NET_READ_SOCKET_READ_SIZE-1 ; the first byte read goes directly to netGetData
 
@@ -26,6 +27,7 @@ NET_READ_SOCKET_READ_SIZE = 255 ; so there's no need to check the hsb of the num
         NET_OPEN_TCP_LENGTH = netOpenTcpAddress-netOpenTcp
         .res 256-NET_OPEN_TCP_LENGTH ; ##ULTIMATE64_ADDRESS
 
+    .align 8
     netReadSocket:
         .byte $03, $10
     netReadSocketHandle:
@@ -33,6 +35,7 @@ NET_READ_SOCKET_READ_SIZE = 255 ; so there's no need to check the hsb of the num
         .word NET_READ_SOCKET_READ_SIZE
     NET_READ_SOCKET_LENGTH = *-netReadSocket
 
+    .align 4
     netWriteSocket:
         .byte $03, $11
     netWriteSocketHandle:

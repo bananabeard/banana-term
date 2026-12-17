@@ -101,9 +101,13 @@ TERMINAL_TEXT_COLOR_PETSCII   = PETSCII_WHITE ; ##TERMINAL_TEXT_COLOR_PETSCII
 .global netGet
 .global netOpen
 .global netPut
+.global netReadSocket ; to be inculded in the linker map file
+.global netReadSocketBuffer ; to be inculded in the linker map file
+.global netWriteSocket ; to be inculded in the linker map file
 
 .global resetScreen
 
+.global screenControlChars ; to be inculded in the linker map file
 .if .defined(CURSOR_SHOW)
     .global screenCursorOff
     .global screenCursorOn

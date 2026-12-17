@@ -34,6 +34,8 @@ fi
 
 "${CC65_HOME}/bin/cl65" \
   --add-source \
+  --cfg-path "${SRC}" \
+  --config "banana-${TARGET}.cfg" \
   ${DEFINE_ULTIMATE64_ASM} \
   ${DEFINE_ULTIMATE64_C} \
   --include-dir "${CC65_HOME}/include" \
@@ -44,7 +46,6 @@ fi
   -o "${OUTPUT}/${NAME}-${VERSION}-${FLAVOR}.prg" \
   --target "${TARGET}" \
   -vm \
-  --warn-align-waste \
   --warnings-as-errors \
   "${SRC}/interrupt.s" \
   "${SRC}/main.s" \
