@@ -127,6 +127,7 @@ welcomeMessage:
         pla
         sta SCREEN_BORDER_COLOR
         jsr screenPutControlCharLowerCase
+        jsr screenPutControlCharReverseOff
         lda #TERMINAL_TEXT_COLOR
         sta screenCursorColor
         jsr screenMoveCursorNextLine

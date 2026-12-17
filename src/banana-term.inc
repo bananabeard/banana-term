@@ -111,6 +111,7 @@ TERMINAL_TEXT_COLOR_PETSCII   = PETSCII_WHITE ; ##TERMINAL_TEXT_COLOR_PETSCII
 .global screenMoveCursorNextLine
 .global screenPutChar
 .global screenPutControlCharLowerCase
+.global screenPutControlCharReverseOff
 .global screenPutHexByte
 .global screenPutString
 
