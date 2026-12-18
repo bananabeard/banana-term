@@ -1,5 +1,9 @@
 .include "banana-term.inc"
 
+.if .defined(ULTIMATE64)
+    ULTIMATE64_TURBO_CONTROL = $d031
+.endif
+
 .rodata
 
 .if .defined(__C128__) .or .defined(__PLUS4__)
@@ -12,6 +16,22 @@
     ; nothing to do
 .else
     .assert 0, error, "target not supported"
+.endif
+
+.if .defined(ULTIMATE64)
+    ultimate64TurboControl:
+        .byte "Turbo control: "
+        .byte $00
+
+    ultimate64TurboControlDisabled:
+        .byte "disabled"
+        .byte PETSCII_RETURN
+        .byte $00
+
+    ultimate64TurboControlEnabled:
+        .byte "enabled"
+        .byte PETSCII_RETURN
+        .byte $00
 .endif
 
 welcomeMessage:
@@ -79,6 +99,26 @@ welcomeMessage:
         tax
         pla
         jsr netOpen
+
+        .if .defined(ULTIMATE64)
+                ; ultimate64 command interface is enabled
+                loadPointerY ptr2, ultimate64TurboControl
+                jsr screenPutString
+                ; check turbo control
+                lda ULTIMATE64_TURBO_CONTROL
+                cmp #$ff
+                beq @ultimate64TurboControlDisabled
+                ; turbo control enabled
+                loadPointerY ptr2, ultimate64TurboControlEnabled
+                jsr screenPutString
+                lda #$0f
+                sta ULTIMATE64_TURBO_CONTROL
+                jmp @ultimate64TurboControlEnd
+            @ultimate64TurboControlDisabled:
+                loadPointerY ptr2, ultimate64TurboControlDisabled
+                jsr screenPutString
+            @ultimate64TurboControlEnd:
+        .endif
 
     @mainLoop:
         ; read keyboard
