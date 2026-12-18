@@ -10,79 +10,83 @@ screenPutStringPointer: .res 2
 ; tables
 
 ; jump table for control characters
-.align 128
+.macro screenControlCharEntry address
+    jmp address
+    .res 1
+.endmacro
+.align 256
 screenControlChars:
-    .word screenNoOp ; 0x00
-    .word screenNoOp ; 0x01
-    .word screenNoOp ; 0x02
-    .word screenNoOp ; 0x03
-    .word screenNoOp ; 0x04
-    .word screenPutControlCharWhite ; 0x05
-    .word screenNoOp ; 0x06
+    screenControlCharEntry screenNoOp ; 0x00
+    screenControlCharEntry screenNoOp ; 0x01
+    screenControlCharEntry screenNoOp ; 0x02
+    screenControlCharEntry screenNoOp ; 0x03
+    screenControlCharEntry screenNoOp ; 0x04
+    screenControlCharEntry screenPutControlCharWhite ; 0x05
+    screenControlCharEntry screenNoOp ; 0x06
     .if .defined(BELL_BORDER_COLOR) .or .defined(BELL_SOUND_VOLUME) .or .defined(BELL_KERNAL)
-        .word interruptBell ; 0x07
+        screenControlCharEntry interruptBell ; 0x07
     .else
-        .word screenNoOp ; 0x07
+        screenControlCharEntry screenNoOp ; 0x07
     .endif
-    .word screenNoOp ; 0x08
-    .word screenNoOp ; 0x09
-    .word screenNoOp ; 0x0a
-    .word screenNoOp ; 0x0b
-    .word screenNoOp ; 0x0c
-    .word screenMoveCursorNextLine ; 0x0d
-    .word screenPutControlCharLowerCase ; 0x0e
-    .word screenNoOp ; 0x0f
+    screenControlCharEntry screenNoOp ; 0x08
+    screenControlCharEntry screenNoOp ; 0x09
+    screenControlCharEntry screenNoOp ; 0x0a
+    screenControlCharEntry screenNoOp ; 0x0b
+    screenControlCharEntry screenNoOp ; 0x0c
+    screenControlCharEntry screenMoveCursorNextLine ; 0x0d
+    screenControlCharEntry screenPutControlCharLowerCase ; 0x0e
+    screenControlCharEntry screenNoOp ; 0x0f
 
-    .word screenNoOp ; 0x10
-    .word screenMoveCursorDown ; 0x11
-    .word screenPutControlCharReverseOn ; 0x12
-    .word screenMoveCursorHome ; 0x13
-    .word screenDel ; 0x14
-    .word screenNoOp ; 0x15
-    .word screenNoOp ; 0x16
-    .word screenNoOp ; 0x17
-    .word screenNoOp ; 0x18
-    .word screenNoOp ; 0x19
-    .word screenNoOp ; 0x1a
-    .word screenNoOp ; 0x1b
-    .word screenPutControlCharRed ; 0x1c
-    .word screenMoveCursorRight ; 0x1d
-    .word screenPutControlCharGreen ; 0x1e
-    .word screenPutControlCharBlue ; 0x1f
+    screenControlCharEntry screenNoOp ; 0x10
+    screenControlCharEntry screenMoveCursorDown ; 0x11
+    screenControlCharEntry screenPutControlCharReverseOn ; 0x12
+    screenControlCharEntry screenMoveCursorHome ; 0x13
+    screenControlCharEntry screenDel ; 0x14
+    screenControlCharEntry screenNoOp ; 0x15
+    screenControlCharEntry screenNoOp ; 0x16
+    screenControlCharEntry screenNoOp ; 0x17
+    screenControlCharEntry screenNoOp ; 0x18
+    screenControlCharEntry screenNoOp ; 0x19
+    screenControlCharEntry screenNoOp ; 0x1a
+    screenControlCharEntry screenNoOp ; 0x1b
+    screenControlCharEntry screenPutControlCharRed ; 0x1c
+    screenControlCharEntry screenMoveCursorRight ; 0x1d
+    screenControlCharEntry screenPutControlCharGreen ; 0x1e
+    screenControlCharEntry screenPutControlCharBlue ; 0x1f
 
-    .word screenNoOp ; 0x80
-    .word screenPutControlCharOrange ; 0x81
-    .word screenNoOp ; 0x82
-    .word screenNoOp ; 0x83
-    .word screenNoOp ; 0x84
-    .word screenNoOp ; 0x85
-    .word screenNoOp ; 0x86
-    .word screenNoOp ; 0x87
-    .word screenNoOp ; 0x88
-    .word screenNoOp ; 0x89
-    .word screenNoOp ; 0x8a
-    .word screenNoOp ; 0x8b
-    .word screenNoOp ; 0x8c
-    .word screenMoveCursorNextLine ; 0x8d
-    .word screenPutControlCharUpperCase ; 0x8e
-    .word screenNoOp ; 0x8f
+    screenControlCharEntry screenNoOp ; 0x80
+    screenControlCharEntry screenPutControlCharOrange ; 0x81
+    screenControlCharEntry screenNoOp ; 0x82
+    screenControlCharEntry screenNoOp ; 0x83
+    screenControlCharEntry screenNoOp ; 0x84
+    screenControlCharEntry screenNoOp ; 0x85
+    screenControlCharEntry screenNoOp ; 0x86
+    screenControlCharEntry screenNoOp ; 0x87
+    screenControlCharEntry screenNoOp ; 0x88
+    screenControlCharEntry screenNoOp ; 0x89
+    screenControlCharEntry screenNoOp ; 0x8a
+    screenControlCharEntry screenNoOp ; 0x8b
+    screenControlCharEntry screenNoOp ; 0x8c
+    screenControlCharEntry screenMoveCursorNextLine ; 0x8d
+    screenControlCharEntry screenPutControlCharUpperCase ; 0x8e
+    screenControlCharEntry screenNoOp ; 0x8f
 
-    .word screenPutControlCharBlack ; 0x90
-    .word screenMoveCursorUp ; 0x91
-    .word screenPutControlCharReverseOff ; 0x92
-    .word screenPutControlCharClear ; 0x93
-    .word screenNoOp ; 0x94
-    .word screenPutControlCharBrown ; 0x95
-    .word screenPutControlCharLightRed ; 0x96
-    .word screenPutControlCharDarkGray ; 0x97
-    .word screenPutControlCharGray ; 0x98
-    .word screenPutControlCharLightGreen ; 0x99
-    .word screenPutControlCharLightBlue ; 0x9a
-    .word screenPutControlCharLightGray ; 0x9b
-    .word screenPutControlCharPurple ; 0x9c
-    .word screenMoveCursorLeft ; 0x9d
-    .word screenPutControlCharYellow ; 0x9e
-    .word screenPutControlCharCyan ; 0x9f
+    screenControlCharEntry screenPutControlCharBlack ; 0x90
+    screenControlCharEntry screenMoveCursorUp ; 0x91
+    screenControlCharEntry screenPutControlCharReverseOff ; 0x92
+    screenControlCharEntry screenPutControlCharClear ; 0x93
+    screenControlCharEntry screenNoOp ; 0x94
+    screenControlCharEntry screenPutControlCharBrown ; 0x95
+    screenControlCharEntry screenPutControlCharLightRed ; 0x96
+    screenControlCharEntry screenPutControlCharDarkGray ; 0x97
+    screenControlCharEntry screenPutControlCharGray ; 0x98
+    screenControlCharEntry screenPutControlCharLightGreen ; 0x99
+    screenControlCharEntry screenPutControlCharLightBlue ; 0x9a
+    screenControlCharEntry screenPutControlCharLightGray ; 0x9b
+    screenControlCharEntry screenPutControlCharPurple ; 0x9c
+    screenControlCharEntry screenMoveCursorLeft ; 0x9d
+    screenControlCharEntry screenPutControlCharYellow ; 0x9e
+    screenControlCharEntry screenPutControlCharCyan ; 0x9f
 
 screenHexCodes: .byte "0123456789abcdef"
 
@@ -403,16 +407,12 @@ screenHexCodes: .byte "0123456789abcdef"
         bcc @controlCharSquashed
         eor #$a0
     @controlCharSquashed:
-; self-modifying code
+        ; self-modifying code
         asl
-        tay
-        lda screenControlChars,y
+        asl
         sta @jump+1
-        iny
-        lda screenControlChars,y
-        sta @jump+2
     @jump:
-        jmp $ffff
+        jmp screenControlChars
 .endproc
 
 ; clobbers: a, status
