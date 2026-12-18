@@ -1,10 +1,25 @@
 .include "banana-term.inc"
 
-.if .defined(ULTIMATE64)
-    ULTIMATE64_TURBO_CONTROL = $d031
+.if .defined(__C64__)
+    .if .not .defined(ULTIMATE64)
+        SUPER_CPU_BASIC_OPTIMIZATION = $d076
+        SUPER_CPU_SPEED_TURBO        = $d07b
+        SUPER_CPU_REGISTERS_ENABLE   = $d07e
+        SUPER_CPU_REGISTERS_DISABLE  = $d07f
+        SUPER_CPU_DETECT             = $d0bc
+    .else
+        ULTIMATE64_TURBO_CONTROL = $d031
+    .endif
 .endif
 
 .rodata
+
+.if .defined(__C64__)
+    detected:
+        .byte "detected"
+        .byte PETSCII_RETURN
+        .byte $00
+.endif
 
 .if .defined(__C128__) .or .defined(__PLUS4__)
     functionKeyCodes:
@@ -18,20 +33,21 @@
     .assert 0, error, "target not supported"
 .endif
 
-.if .defined(ULTIMATE64)
-    ultimate64TurboControl:
-        .byte "Turbo control: "
-        .byte $00
-
-    ultimate64TurboControlDisabled:
-        .byte "disabled"
+.if .defined(__C64__)
+    notDetected:
+        .byte "not detected"
         .byte PETSCII_RETURN
         .byte $00
 
-    ultimate64TurboControlEnabled:
-        .byte "enabled"
-        .byte PETSCII_RETURN
-        .byte $00
+    .if .not .defined(ULTIMATE64)
+        superCpu:
+            .byte "SuperCPU: "
+            .byte $00
+    .else
+        ultimate64TurboControl:
+            .byte "Turbo control: "
+            .byte $00
+    .endif
 .endif
 
 welcomeMessage:
@@ -94,31 +110,51 @@ welcomeMessage:
             jsr interruptSetup
         .endif
 
+        .if .defined(__C64__)
+            .if .defined(ULTIMATE64)
+                    loadPointerY ptr2, ultimate64TurboControl
+                    jsr screenPutString
+                    ; check turbo control
+                    lda ULTIMATE64_TURBO_CONTROL
+                    cmp #$ff
+                    beq @ultimate64TurboControlNotDetected
+                    ; turbo control detected
+                    loadPointerY ptr2, detected
+                    jsr screenPutString
+                    lda #$0f
+                    sta ULTIMATE64_TURBO_CONTROL
+                    jmp @ultimate64TurboControlEnd
+                @ultimate64TurboControlNotDetected:
+                    loadPointerY ptr2, notDetected
+                    jsr screenPutString
+                @ultimate64TurboControlEnd:
+            .else
+                    loadPointerY ptr2, superCpu
+                    jsr screenPutString
+                    ; check SuperCPU
+                    lda SUPER_CPU_DETECT
+                    and #$80
+                    bne @superCpuNotDetected
+                    ; super cpu detected
+                    loadPointerY ptr2, detected
+                    jsr screenPutString
+                    sta SUPER_CPU_REGISTERS_ENABLE
+                    sta SUPER_CPU_SPEED_TURBO
+                    sta SUPER_CPU_BASIC_OPTIMIZATION
+                    sta SUPER_CPU_REGISTERS_DISABLE
+                    jmp @superCpuEnd
+                @superCpuNotDetected:
+                    loadPointerY ptr2, notDetected
+                    jsr screenPutString
+                @superCpuEnd:
+            .endif
+        .endif
+
         ; restore serial driver address
         pla
         tax
         pla
         jsr netOpen
-
-        .if .defined(ULTIMATE64)
-                ; ultimate64 command interface is enabled
-                loadPointerY ptr2, ultimate64TurboControl
-                jsr screenPutString
-                ; check turbo control
-                lda ULTIMATE64_TURBO_CONTROL
-                cmp #$ff
-                beq @ultimate64TurboControlDisabled
-                ; turbo control enabled
-                loadPointerY ptr2, ultimate64TurboControlEnabled
-                jsr screenPutString
-                lda #$0f
-                sta ULTIMATE64_TURBO_CONTROL
-                jmp @ultimate64TurboControlEnd
-            @ultimate64TurboControlDisabled:
-                loadPointerY ptr2, ultimate64TurboControlDisabled
-                jsr screenPutString
-            @ultimate64TurboControlEnd:
-        .endif
 
     @mainLoop:
         ; read keyboard
